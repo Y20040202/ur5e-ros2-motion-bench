@@ -170,7 +170,9 @@ class Session:
 
     def restore_box(self, file):
         obj = json.loads(file.read_text(encoding="utf-8"))["scene"]["world"]["collision_objects"][0]
-        if obj["id"] != BOX_ID or obj["operation"] != CollisionObject.ADD:
+        # Compare the operation in the same representation used by write().
+        add_operation = message_to_ordereddict(CollisionObject(operation=CollisionObject.ADD))["operation"]
+        if obj["id"] != BOX_ID or obj["operation"] != add_operation:
             raise RuntimeError("Expected the obstacle request created by the U07 test.")
         p = obj["pose"]["position"]
         self.box((p["x"], p["y"], p["z"]), obj["primitives"][0]["dimensions"][0],

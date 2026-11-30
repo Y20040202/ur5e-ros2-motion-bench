@@ -388,7 +388,10 @@ def run_u08(session, axis, offset):
     response, _ = session.plan(
         "u08_lin_blocked", goal, pipeline=pilz, planner="LIN", start=start, save_trajectory=False
     )
-    verify_rejection(response, "U08 blocked LIN")
+    # Validation can reject a LIN plan while leaving its candidate points in the response.
+    if response.error_code.val == SUCCESS:
+        raise RuntimeError("U08 blocked LIN returned SUCCESS after the collision probe.")
+    print("u08 blocked LIN: rejected, execution_sent=false", flush=True)
 
 
 def main():

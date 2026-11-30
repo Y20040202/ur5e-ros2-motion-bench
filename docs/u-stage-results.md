@@ -22,6 +22,20 @@
 
 有方块时，RRT* 的成功路径长度中位数约短 26%，其规划时间接近 5 秒预算。这组数据用于描述当前工位和该组起终点。返回 `99999` 的两次 RRTConnect 试次按失败统计，候选点保留在原始响应中。
 
+## 实测截图
+
+![Gazebo 仿真工位与 RViz 规划场景](../evidence/u-closeout/screenshots/ur5e-gazebo-rviz-workcell.png)
+
+左侧为 Gazebo 中的 UR5e、工作台和 A/B 料箱，右侧为 RViz 中的 MoveIt 碰撞场景。
+
+![U06：RRTConnect 与 RRT* 的规划对照终端输出](../evidence/u-closeout/screenshots/u06-planner-comparison.png)
+
+截图展示 U06 的逐次规划结果。带方块场景的完整统计见上表，RRTConnect 成功 3/5，RRT* 成功 5/5。
+
+![U08：Pilz LIN 无遮挡轨迹执行与末端跟踪误差](../evidence/u-closeout/screenshots/u08-lin-execution.png)
+
+终端上半部分保留了修正前的受阻响应检查报错。末行记录了使用修正版脚本执行无遮挡轨迹的结果，`execute_code=1`，末端跟踪误差为 `0.0074 mm`。
+
 ## 75 秒演示
 
 | 时间 | 画面 | 讲解 |

@@ -1,0 +1,15 @@
+controller_manager:
+  ros__parameters:
+    v01_gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+v01_gripper_controller:
+  ros__parameters:
+    joints: [gripper_left_joint, gripper_right_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 2.0
+      stopped_velocity_tolerance: 0.002
+      gripper_left_joint: {goal: 0.001}
+      gripper_right_joint: {goal: 0.001}

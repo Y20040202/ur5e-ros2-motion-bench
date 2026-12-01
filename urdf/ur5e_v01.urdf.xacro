@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur">
+  <xacro:arg name="name" default="ur"/>
+  <xacro:include filename="$(find ur_simulation_gz)/urdf/ur_gz.urdf.xacro"/>
+  <xacro:property name="prefix" value="$(arg tf_prefix)"/>
+
+  <xacro:macro name="v01_box" params="link sx sy sz z mass rgba">
+    <link name="${link}">
+      <visual>
+        <origin xyz="0 0 ${z}"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+        <material name="${link}_color"><color rgba="${rgba}"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${z}"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${z}"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass * (sy**2 + sz**2) / 12}" ixy="0" ixz="0"
+                 iyy="${mass * (sx**2 + sz**2) / 12}" iyz="0"
+                 izz="${mass * (sx**2 + sy**2) / 12}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:v01_box link="${prefix}gripper_palm" sx="${0.055}" sy="${0.090}" sz="${0.035}"
+                 z="${0.0175}" mass="${0.28}" rgba="0.2 0.25 0.32 1"/>
+  <joint name="${prefix}tool0_gripper_mount" type="fixed">
+    <parent link="${prefix}tool0"/>
+    <child link="${prefix}gripper_palm"/>
+  </joint>
+
+  <xacro:macro name="v01_finger" params="side sign">
+    <xacro:v01_box link="${prefix}gripper_${side}_finger" sx="${0.024}" sy="${0.012}"
+                   sz="${0.072}" z="${0.036}" mass="${0.05}" rgba="0.30 0.62 0.82 1"/>
+    <joint name="${prefix}gripper_${side}_joint" type="prismatic">
+      <parent link="${prefix}gripper_palm"/>
+      <child link="${prefix}gripper_${side}_finger"/>
+      <origin xyz="0 ${sign * 0.012} 0.038"/>
+      <axis xyz="0 ${sign} 0"/>
+      <limit lower="0.0" upper="0.039" effort="20.0" velocity="0.08"/>
+      <dynamics damping="0.1"/>
+    </joint>
+  </xacro:macro>
+  <xacro:v01_finger side="left" sign="${1}"/>
+  <xacro:v01_finger side="right" sign="${-1}"/>
+
+  <link name="${prefix}gripper_tcp"/>
+  <joint name="${prefix}gripper_tcp_joint" type="fixed">
+    <parent link="${prefix}gripper_palm"/>
+    <child link="${prefix}gripper_tcp"/>
+    <origin xyz="0 0 0.092"/>
+  </joint>
+
+  <xacro:macro name="v01_finger_interfaces" params="side">
+    <joint name="${prefix}gripper_${side}_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.034</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+  <ros2_control name="v01_parallel_gripper" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <xacro:v01_finger_interfaces side="left"/>
+    <xacro:v01_finger_interfaces side="right"/>
+  </ros2_control>
+</robot>
